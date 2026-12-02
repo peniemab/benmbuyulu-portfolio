@@ -1,65 +1,55 @@
+import { BioSection } from "@/components/BioSection";
+import { ContactBar } from "@/components/ContactBar";
+import { ExpoGallery } from "@/components/expo/ExpoGallery";
 import { Footer } from "@/components/Footer";
-import { HeroSection } from "@/components/HeroSection";
-import { ArtistPortfolio } from "@/components/ArtistPortfolio";
+import { SectionHeading } from "@/components/SectionHeading";
 import { SiteChrome } from "@/components/SiteChrome";
-import type { ArtworkCardData } from "@/lib/artworks";
-import type { Dictionary } from "@/i18n/dictionaries/fr";
-import type { Locale } from "@/i18n/config";
-import type { InSituCard, PublicationCard } from "@/lib/site-content";
+import { buildExpo } from "@/lib/expo-data";
+import type { getPortfolioPageData } from "@/lib/get-portfolio";
 
-type Props = {
-  artworks: ArtworkCardData[];
-  labels: Dictionary;
-  locale: Locale;
-  heroImageUrl: string;
-  portraitSrc: string;
-  email: string;
-  instagramUrl: string;
-  facebookUrl: string;
-  inSitu: InSituCard[];
-  publications: PublicationCard[];
-  trailing?: React.ReactNode;
-};
+type Props = Awaited<ReturnType<typeof getPortfolioPageData>>;
 
-export function PortfolioHome({
-  artworks,
-  labels,
-  locale,
-  heroImageUrl,
-  portraitSrc,
-  email,
-  instagramUrl,
-  facebookUrl,
-  inSitu,
-  publications,
-  trailing,
-}: Props) {
+/**
+ * Home page: a walk-through 3D exhibition (works, in situ, publications),
+ * then the biography and contact as plain reading sections.
+ */
+export function PortfolioHome(props: Props) {
+  const { labels, locale } = props;
+  const { pieces, rooms } = buildExpo(props);
+
   return (
     <>
       <SiteChrome
         labels={labels}
         locale={locale}
-        instagramUrl={instagramUrl}
-        facebookUrl={facebookUrl}
+        instagramUrl={props.instagramUrl}
+        facebookUrl={props.facebookUrl}
       />
-
-      <div className="md:ml-[25%] pt-[57px] md:pt-0">
-        <HeroSection
-          artistName={labels.brand}
-          imageSrc={heroImageUrl || "/artworks/esclaves-du-sexe.png"}
-          imageAlt={labels.hero.imageAlt}
+      {/* No top padding: on phones the 3D room runs under the (see-through) top bar. */}
+      <div className="md:ml-[25%]">
+        <ExpoGallery
+          pieces={pieces}
+          rooms={rooms}
+          title={labels.brand}
+          subtitle={labels.expo.subtitle}
+          hint={labels.expo.hint}
+          endLabel={labels.nav.bio}
+          loadingLabel={labels.expo.loading}
+          endSrc={props.heroImageUrl || "/artworks/esclaves-du-sexe.png"}
         />
-        <main className="flex-grow bg-surface">
-          <ArtistPortfolio
-            artworks={artworks}
-            labels={labels}
-            portraitSrc={portraitSrc}
-            email={email}
-            inSitu={inSitu}
-            publications={publications}
-          />
+        <main className="flex-grow bg-surface px-margin-mobile pt-16 md:px-10 lg:px-14">
+          <section id="bio" className="scroll-mt-24 pb-section-gap">
+            <SectionHeading>{labels.nav.bio}</SectionHeading>
+            <BioSection labels={labels.bio} portraitSrc={props.portraitSrc} />
+          </section>
+          <section
+            id="contact"
+            aria-label={labels.nav.contact}
+            className="scroll-mt-24 pt-16 pb-24"
+          >
+            <ContactBar labels={labels} email={props.email} />
+          </section>
         </main>
-        {trailing}
         <Footer labels={labels.footer} />
       </div>
     </>

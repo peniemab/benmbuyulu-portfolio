@@ -2,7 +2,7 @@
 
 Document vivant. À mettre à jour après chaque décision produit / technique.
 
-Dernière mise à jour : 2026-10-23
+Dernière mise à jour : 2026-12-02
 
 ---
 
@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-10-23
 
 - Site web public (`/`) : le portfolio, pour tout le monde.
 - **Atelier** (`/atelier`) : l’espace privé de Ben (PWA installable), bilingue FR / EN, pensé pour un non-dev.
-- Une seule page publique scrollable : Hero → Œuvres → Bio → In situ → Publications → Contact.
+- Une seule page publique : une **exposition 3D** qu’on visite en descendant (Œuvres → In situ → Publications), puis Bio → Contact en lecture simple.
 - **Site privé de Ben**, mono-artiste, avec son propre domaine. Le SaaS de portfolios pour artistes (**Mon Atelier**, monatelier.com) est un **projet séparé** (`F:\dev_pro\mon_atelier`), parti de ce code, avec sa propre base et son propre déploiement.
 
 ## 2. Décisions actives
@@ -37,6 +37,17 @@ Dernière mise à jour : 2026-10-23
 | Fiche œuvre | Page `/oeuvres/[slug]` (lien « Découvrir » sous chaque œuvre) | 2026-10-12 |
 | Ordre des œuvres | Mode « Changer l’ordre » : glisser-déposer (`@dnd-kit`, appui long sur téléphone) + flèches, puis « Enregistrer l’ordre » | 2026-10-12 |
 | Photos supplémentaires | Envoyées une par une, réduites dans le navigateur (limite Vercel 4,5 Mo) | 2026-10-12 |
+| Accueil | **Salle d’exposition 3D** (Three.js via React Three Fiber + Drei, maath) à la place du hero + grille d’œuvres. Choisie après 3 exemples (slider, galerie horizontale, salle 3D) | 2026-12-02 |
+| Parcours 3D (aller) | En descendant : dans chaque salle, le mur de gauche de l’avant vers le fond, on traverse, puis le mur de droite du fond vers l’avant. À chaque œuvre la caméra se place **face à elle** et l’œuvre remplit l’écran (bords assombris + cartel n° / titre / technique / « Découvrir »). Pendant l’arrêt la caméra **avance doucement** : le scroll fait toujours bouger quelque chose | 2026-12-02 |
+| Parcours 3D (retour) | En remontant depuis la bio, **vrai chemin de retour** : on sort de la bio, on se retourne, et salle par salle depuis le fond : mur de droite du fond vers l’avant, on traverse, mur de gauche de l’avant vers le fond, puis vers l’entrée. Le chemin est choisi selon le côté d’où on arrive (haut = aller, bio = retour) ; un lien du menu ramène toujours sur l’aller | 2026-12-02 |
+| Entrée dans la bio | Fin de visite : on s’avance vers le mur du fond (grande photo « Accueil »), la salle se fond dans la page de la bio | 2026-12-02 |
+| Barre du haut (téléphone) | Sur l’accueil la salle 3D passe sous la barre ; dès qu’on scrolle, la barre devient **transparente** au-dessus de l’expo, puis redevient blanche à la bio | 2026-12-02 |
+| Salles 3D | Salle 1 Œuvres, puis In situ et Publications si elles ont des photos. Le menu mène à chaque salle. La grande photo « Accueil » est accrochée au fond de l’expo | 2026-12-02 |
+| Entrée d’une salle | Arrêt devant la porte : nom de la salle peint sur le linteau (« Salle 2 · In situ ») et petit texte de salle comme dans un musée (FR/EN) | 2026-12-02 |
+| Salle In situ | Salle **sombre** (murs anthracite, la lumière baisse en entrant) ; photos in situ et presse présentées en **caissons lumineux** (sans cadre ni passe-partout). Dans cette salle la barre du haut passe en texte clair | 2026-12-02 |
+| Œuvre du fond | La photo « Accueil » (Esclaves du sexe) est accrochée en grand et éclairée au fond ; le brouillard est allongé pour qu’on la voie dès l’entrée ; un **spot au plafond** avec son faisceau l’éclaire | 2026-12-02 |
+| Barre de gauche (ordinateur) | Reste **blanche** au-dessus de l’expo 3D (cartel fixe, menu lisible) | 2026-12-02 |
+| Photos 3D | Versions allégées (`/_next/image`, 1080 px ordinateur, 640 px téléphone), chacune apparaît dès qu’elle arrive | 2026-12-02 |
 
 ## 3. Stack
 
@@ -50,11 +61,11 @@ Dernière mise à jour : 2026-10-23
 
 | Section | État public | Qui gère le contenu |
 |---|---|---|
-| Hero | OK | Ben via `/atelier/accueil` |
-| Œuvres | OK (9 œuvres) | Ben via `/atelier/oeuvres` |
+| Expo 3D | OK (photo du fond de salle = photo « Accueil ») | Ben via `/atelier/accueil` |
+| Œuvres | Salle 1 de l’expo 3D | Ben via `/atelier/oeuvres` |
 | Bio | OK | Ben via `/atelier/bio` (FR + EN optionnel) |
-| In situ | Liste si fiches, sinon placeholder | Ben via `/atelier/in-situ` |
-| Publications | Liste si fiches, sinon placeholder | Ben via `/atelier/publications` |
+| In situ | Salle de l’expo si fiches avec photo | Ben via `/atelier/in-situ` |
+| Publications | Salle de l’expo si fiches avec photo (lien « Lire ») | Ben via `/atelier/publications` |
 | Contact | Bouton + share | Ben via `/atelier/contact` |
 
 ## 5. Atelier (`/atelier`)
@@ -74,6 +85,9 @@ Dernière mise à jour : 2026-10-23
 2. Production : Vercel Blob pour les photos uploadées  
 3. Fiche œuvre « Découvrir » : `/oeuvres/[slug]`, plusieurs photos, dimensions, description FR / EN — fait  
 4. Réordonner les œuvres par glisser-déposer (+ flèches) dans `/atelier/oeuvres` — fait  
+5. Accueil en salle d’exposition 3D — fait  
+6. Page « Découvrir » dans le même style immersif — à faire (exemple d’abord)  
+7. Tester l’expo 3D sur de vrais téléphones (dont un peu puissant) après mise en ligne  
 
 ## 7. Contacts officiels (valeurs initiales, éditables dans l’atelier)
 

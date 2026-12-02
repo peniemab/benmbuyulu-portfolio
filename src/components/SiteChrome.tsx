@@ -46,6 +46,22 @@ function IconMenu({ open }: { open: boolean }) {
 
 export function SiteChrome({ labels, locale, instagramUrl, facebookUrl }: Props) {
   const [open, setOpen] = useState(false);
+  // Over the 3D exhibition (home page, once scrolling starts) the bar turns see-through.
+  const [overExpo, setOverExpo] = useState(false);
+  // In the dimmed room (In situ) the see-through bar switches to light text.
+  const [overDark, setOverDark] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const expo = document.getElementById("top");
+      const inExpo = expo?.dataset.immersive === "true" && expo.getBoundingClientRect().bottom > 64;
+      setOverExpo(Boolean(inExpo) && window.scrollY > 8);
+      setOverDark(Boolean(inExpo) && expo?.dataset.dark === "true");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -69,7 +85,11 @@ export function SiteChrome({ labels, locale, instagramUrl, facebookUrl }: Props)
         className={`fixed top-0 left-0 right-0 z-50 flex h-14 items-center justify-between px-margin-mobile md:hidden transition-colors duration-500 ${
           open
             ? "bg-transparent border-transparent"
-            : "bg-surface/95 border-b border-outline-variant backdrop-blur-sm"
+            : overExpo && overDark
+              ? "border-b border-transparent bg-transparent invert [text-shadow:0_1px_10px_rgba(252,249,245,0.6)]"
+              : overExpo
+                ? "border-b border-transparent bg-transparent [text-shadow:0_1px_10px_rgba(252,249,245,0.9)]"
+              : "bg-surface/95 border-b border-outline-variant backdrop-blur-sm"
         }`}
       >
         <Link

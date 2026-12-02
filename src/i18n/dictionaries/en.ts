@@ -73,6 +73,15 @@ export const en: Dictionary = {
     action: "Share the portfolio",
     copied: "Link copied",
   },
+  expo: {
+    subtitle: "Mystery of the Veil · Exhibition",
+    hint: "Scroll down to enter the exhibition",
+    loading: "Opening the exhibition",
+    room: "Room",
+    read: "Read",
+    insituIntro: "The works in their place: where they were made, shown and lived with.",
+    publicationsIntro: "What the press and journals have written about Ben's work.",
+  },
   sections: {
     inSituSoon: "In situ projects will be listed here soon.",
     publicationsSoon: "Publications will be listed here soon.",
@@ -129,9 +138,9 @@ export const en: Dictionary = {
     sections: {
       accueil: {
         label: "Home",
-        hint: "The large photo at the top of the site",
+        hint: "The large photo at the far end of the exhibition",
         action: "Change the photo",
-        help: "This is the large photo visitors see first, at the top of your site.",
+        help: "This is the large photo hung at the far end of the exhibition: visitors see it from the entrance, at the end of the room.",
       },
       oeuvres: {
         label: "Works",

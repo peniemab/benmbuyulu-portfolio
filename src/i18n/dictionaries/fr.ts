@@ -71,6 +71,15 @@ export const fr = {
     action: "Partager le portfolio",
     copied: "Lien copié",
   },
+  expo: {
+    subtitle: "Mystère du voile · Exposition",
+    hint: "Descendez pour entrer dans l’exposition",
+    loading: "Ouverture de l’exposition",
+    room: "Salle",
+    read: "Lire",
+    insituIntro: "Les œuvres dans leur lieu : là où elles ont été créées, montrées, vécues.",
+    publicationsIntro: "Ce que la presse et les revues ont écrit sur le travail de Ben.",
+  },
   sections: {
     inSituSoon: "Les projets in situ seront bientôt listés ici.",
     publicationsSoon: "Les publications seront bientôt listées ici.",
@@ -127,9 +136,9 @@ export const fr = {
     sections: {
       accueil: {
         label: "Accueil",
-        hint: "La grande photo en haut du site",
+        hint: "La grande photo au fond de l’exposition",
         action: "Changer la photo",
-        help: "C’est la grande photo que les visiteurs voient en premier, tout en haut de votre site.",
+        help: "C’est la grande photo accrochée au fond de l’exposition : les visiteurs la voient dès l’entrée, au bout de la salle.",
       },
       oeuvres: {
         label: "Œuvres",
