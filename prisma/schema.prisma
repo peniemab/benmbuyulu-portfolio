@@ -46,7 +46,9 @@ model Artwork {
   titleEn       String         @default("")
   slug          String         @unique
   category      Category
+  /** Technique (e.g. "huile sur toile"). Older works hold the automatic "Peinture"/"Sculpture". */
   medium        String
+  mediumEn      String         @default("")
   year          Int
   dimensions    String?
   imageUrl      String

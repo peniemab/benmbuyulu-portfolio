@@ -23,6 +23,8 @@ type ArtworkValues = {
   category: "PAINTING" | "SCULPTURE";
   imageUrl?: string;
   dimensions: string;
+  medium: string;
+  mediumEn: string;
   description: string;
   descriptionEn: string;
   photos: { id: string; imageUrl: string }[];
@@ -78,6 +80,16 @@ export function ArtworkForm({
         name="dimensions"
         label={copy.artworks.dimensions}
         defaultValue={artwork?.dimensions ?? ""}
+      />
+      <AtelierField
+        name="medium"
+        label={copy.artworks.mediumFr}
+        defaultValue={artwork?.medium ?? ""}
+      />
+      <AtelierField
+        name="mediumEn"
+        label={copy.artworks.mediumEn}
+        defaultValue={artwork?.mediumEn ?? ""}
       />
       <AtelierField
         name="description"

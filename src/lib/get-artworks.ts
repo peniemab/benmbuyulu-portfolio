@@ -14,6 +14,7 @@ export async function getPublishedArtworks(): Promise<ArtworkCardRaw[]> {
         slug: true,
         category: true,
         medium: true,
+        mediumEn: true,
         year: true,
         imageUrl: true,
         description: true,
@@ -37,6 +38,8 @@ export type ArtworkDetailRaw = Pick<
   | "titleEn"
   | "slug"
   | "category"
+  | "medium"
+  | "mediumEn"
   | "year"
   | "dimensions"
   | "imageUrl"
@@ -60,6 +63,8 @@ export async function getPublishedArtworkBySlug(
       titleEn: true,
       slug: true,
       category: true,
+      medium: true,
+      mediumEn: true,
       year: true,
       dimensions: true,
       imageUrl: true,

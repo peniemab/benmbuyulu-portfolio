@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { SiteChrome } from "@/components/SiteChrome";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { getPublishedArtworkBySlug } from "@/lib/get-artworks";
+import { techniqueOf } from "@/lib/artworks";
 import { pickLocalized } from "@/lib/localized";
 import { getSiteContent } from "@/lib/site-content";
 
@@ -75,6 +76,7 @@ export default async function ArtworkPage(props: PageProps<"/oeuvres/[slug]">) {
               title: pickLocalized(artwork.title, artwork.titleEn, locale),
               year: artwork.year,
               category: artwork.category,
+              technique: techniqueOf(artwork.medium, artwork.mediumEn, locale),
               dimensions: artwork.dimensions ?? "",
               description: pickLocalized(artwork.description ?? "", artwork.descriptionEn, locale),
               photos: artwork.photos,

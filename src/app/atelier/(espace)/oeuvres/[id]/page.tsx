@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArtworkForm } from "@/components/studio/ArtworkForm";
 import { StudioSection } from "@/components/studio/StudioSection";
+import { frenchTechnique } from "@/lib/artworks";
 import { getAtelierCopy } from "@/lib/atelier-copy";
 import { prisma } from "@/lib/prisma";
 import { requireStudio } from "@/lib/studio-guard";
@@ -42,6 +43,8 @@ export default async function EditArtworkPage({
           category: artwork.category,
           imageUrl: artwork.imageUrl,
           dimensions: artwork.dimensions ?? "",
+          medium: frenchTechnique(artwork.medium),
+          mediumEn: artwork.mediumEn,
           description: artwork.description ?? "",
           descriptionEn: artwork.descriptionEn,
           photos: artwork.photos,

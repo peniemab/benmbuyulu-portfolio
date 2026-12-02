@@ -1,3 +1,4 @@
+import { techniqueOf } from "@/lib/artworks";
 import { getPublishedArtworks } from "@/lib/get-artworks";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { pickLocalized } from "@/lib/localized";
@@ -18,9 +19,10 @@ export async function getPortfolioPageData() {
     getPublishedPublications(),
   ]);
 
-  const artworks = rawArtworks.map(({ titleEn, ...artwork }) => ({
+  const artworks = rawArtworks.map(({ titleEn, mediumEn, ...artwork }) => ({
     ...artwork,
     title: pickLocalized(artwork.title, titleEn, locale),
+    medium: techniqueOf(artwork.medium, mediumEn, locale),
   }));
 
   const inSitu = rawInSitu.map(({ titleEn, placeEn, ...item }) => ({

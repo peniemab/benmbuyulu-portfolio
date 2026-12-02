@@ -50,7 +50,10 @@ const DARK_WALL = "#2a2724";
 const DARK_FOG = new THREE.Color("#16130f");
 const LIGHT_FOG = new THREE.Color("#efeae2");
 
-const isDark = (rooms: ExpoRoomInfo[], room: number) =>
+/** Width of the carpet running down the middle of the rooms. */
+const RUNNER_WIDTH = 1.7;
+
+const isDark =(rooms: ExpoRoomInfo[], room: number) =>
   rooms[room]?.theme === "dark";
 
 /** Room number and name painted on the lintel above a doorway. */
@@ -377,6 +380,28 @@ function Room({
           />
         )}
       </mesh>
+
+      {/* Bordeaux runner down the middle, from the entrance to the far wall.
+          Almost black in dimmed rooms. */}
+      {bounds.map((b, i) => {
+        const front = i === 0 ? 4.6 : b.front;
+        const back = i === bounds.length - 1 ? endZ + 0.6 : b.back;
+        const dark = isDark(rooms, b.room);
+        return (
+          <group key={`runner-${b.room}`} position={[0, 0.008, (front + back) / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh>
+              <planeGeometry args={[RUNNER_WIDTH, front - back]} />
+              <meshStandardMaterial color={dark ? "#2a0b11" : "#5c1622"} roughness={1} />
+            </mesh>
+            {[-1, 1].map((side) => (
+              <mesh key={side} position={[side * (RUNNER_WIDTH / 2 - 0.07), 0, 0.001]}>
+                <planeGeometry args={[0.04, front - back]} />
+                <meshStandardMaterial color={dark ? "#1a070b" : "#3d0d16"} roughness={1} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
 
       {/* Each room has its own walls and ceiling; dimmed rooms are darker. */}
       {bounds.map((b) => {

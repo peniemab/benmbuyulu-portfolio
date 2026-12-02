@@ -22,7 +22,10 @@ export function buildExpo(data: PortfolioData) {
       id: artwork.id,
       src: artwork.imageUrl,
       title: `${artwork.title} (${artwork.year})`,
-      meta: artwork.category === "SCULPTURE" ? labels.gallery.sculpture : labels.gallery.painting,
+      // The technique when Ben typed one, otherwise painting / sculpture.
+      meta:
+        artwork.medium ||
+        (artwork.category === "SCULPTURE" ? labels.gallery.sculpture : labels.gallery.painting),
       href: `/oeuvres/${artwork.slug}`,
       linkLabel: labels.gallery.discover,
       room: works,

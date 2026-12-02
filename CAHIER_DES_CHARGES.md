@@ -36,6 +36,8 @@ Dernière mise à jour : 2026-12-02
 | Aperçu de lien | Carte générée : portrait de la bio (accueil), photo de l’œuvre (« Découvrir »), en JPEG | 2026-10-16 |
 | Fiche œuvre | Page `/oeuvres/[slug]` (lien « Découvrir » sous chaque œuvre) | 2026-10-12 |
 | Fiche œuvre (style expo) | Au clic dans la salle 3D, la caméra s’avance vers l’œuvre puis la fiche s’ouvre. La fiche : l’œuvre seule sur son mur sous un spot, cartel (technique, année, titre, dimensions), texte « À propos de l’œuvre », autres vues une par une, œuvres précédente / suivante, « Retour à l’exposition » qui ramène devant cette œuvre dans la salle 3D | 2026-12-02 |
+| Tapis 3D | Tapis **bordeaux** au centre du sol, de l’entrée jusqu’à l’œuvre du fond (presque noir dans la salle In situ) | 2026-12-02 |
+| Technique d’une œuvre | Champ « Technique » (FR + EN) dans l’atelier, ex. « Huile sur toile ». Affiché dans le cartel 3D et sur la fiche. Le français reste dans la colonne `medium` ; les anciennes valeurs automatiques « Peinture » / « Sculpture » sont ignorées (pas de modification des données). Colonne `mediumEn` ajoutée par migration additive | 2026-12-02 |
 | Ordre des œuvres | Mode « Changer l’ordre » : glisser-déposer (`@dnd-kit`, appui long sur téléphone) + flèches, puis « Enregistrer l’ordre » | 2026-10-12 |
 | Photos supplémentaires | Envoyées une par une, réduites dans le navigateur (limite Vercel 4,5 Mo) | 2026-10-12 |
 | Accueil | **Salle d’exposition 3D** (Three.js via React Three Fiber + Drei, maath) à la place du hero + grille d’œuvres. Choisie après 3 exemples (slider, galerie horizontale, salle 3D) | 2026-12-02 |

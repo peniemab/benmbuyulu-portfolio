@@ -11,6 +11,8 @@ export type ArtworkRoomData = {
   title: string;
   year: number;
   category: "PAINTING" | "SCULPTURE";
+  /** e.g. "Huile sur toile" ("" when not filled in). */
+  technique: string;
   dimensions: string;
   description: string;
   /** Main photo first, then the other views. */
@@ -113,6 +115,9 @@ export function ArtworkRoom({ artwork, labels, galleryLabels, basePath }: Props)
               {medium} · {artwork.year}
             </p>
             <h1 className="mt-1 font-headline-sm text-[1.6rem] leading-tight text-primary">{artwork.title}</h1>
+            {artwork.technique ? (
+              <p className="mt-1 font-body-md text-body-md text-primary">{artwork.technique}</p>
+            ) : null}
             {artwork.dimensions ? (
               <p className="mt-1 font-body-md text-body-md text-on-surface-variant">{artwork.dimensions}</p>
             ) : null}
@@ -134,9 +139,15 @@ export function ArtworkRoom({ artwork, labels, galleryLabels, basePath }: Props)
               <dd className="mt-1 font-body-md text-body-md text-primary">{artwork.year}</dd>
             </div>
             <div>
-              <dt className="font-label-caps text-label-caps text-on-surface-variant">{labels.medium}</dt>
+              <dt className="font-label-caps text-label-caps text-on-surface-variant">{labels.kind}</dt>
               <dd className="mt-1 font-body-md text-body-md text-primary">{medium}</dd>
             </div>
+            {artwork.technique ? (
+              <div>
+                <dt className="font-label-caps text-label-caps text-on-surface-variant">{labels.medium}</dt>
+                <dd className="mt-1 font-body-md text-body-md text-primary">{artwork.technique}</dd>
+              </div>
+            ) : null}
             {artwork.dimensions ? (
               <div>
                 <dt className="font-label-caps text-label-caps text-on-surface-variant">{labels.dimensions}</dt>
