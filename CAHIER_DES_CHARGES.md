@@ -35,6 +35,7 @@ Dernière mise à jour : 2026-12-02
 | Newsletter | Champ du menu branché : adresses en base (`NewsletterSubscriber`), piège anti-spam, liste / copie / export CSV dans `/atelier/newsletter`. Envoi des lettres : plus tard | 2026-10-16 |
 | Aperçu de lien | Carte générée : portrait de la bio (accueil), photo de l’œuvre (« Découvrir »), en JPEG | 2026-10-16 |
 | Fiche œuvre | Page `/oeuvres/[slug]` (lien « Découvrir » sous chaque œuvre) | 2026-10-12 |
+| Fiche œuvre (style expo) | Au clic dans la salle 3D, la caméra s’avance vers l’œuvre puis la fiche s’ouvre. La fiche : l’œuvre seule sur son mur sous un spot, cartel (technique, année, titre, dimensions), texte « À propos de l’œuvre », autres vues une par une, œuvres précédente / suivante, « Retour à l’exposition » qui ramène devant cette œuvre dans la salle 3D | 2026-12-02 |
 | Ordre des œuvres | Mode « Changer l’ordre » : glisser-déposer (`@dnd-kit`, appui long sur téléphone) + flèches, puis « Enregistrer l’ordre » | 2026-10-12 |
 | Photos supplémentaires | Envoyées une par une, réduites dans le navigateur (limite Vercel 4,5 Mo) | 2026-10-12 |
 | Accueil | **Salle d’exposition 3D** (Three.js via React Three Fiber + Drei, maath) à la place du hero + grille d’œuvres. Choisie après 3 exemples (slider, galerie horizontale, salle 3D) | 2026-12-02 |
@@ -44,7 +45,7 @@ Dernière mise à jour : 2026-12-02
 | Barre du haut (téléphone) | Sur l’accueil la salle 3D passe sous la barre ; dès qu’on scrolle, la barre devient **transparente** au-dessus de l’expo, puis redevient blanche à la bio | 2026-12-02 |
 | Salles 3D | Salle 1 Œuvres, puis In situ et Publications si elles ont des photos. Le menu mène à chaque salle. La grande photo « Accueil » est accrochée au fond de l’expo | 2026-12-02 |
 | Entrée d’une salle | Arrêt devant la porte : nom de la salle peint sur le linteau (« Salle 2 · In situ ») et petit texte de salle comme dans un musée (FR/EN) | 2026-12-02 |
-| Salle In situ | Salle **sombre** (murs anthracite, la lumière baisse en entrant) ; photos in situ et presse présentées en **caissons lumineux** (sans cadre ni passe-partout). Dans cette salle la barre du haut passe en texte clair | 2026-12-02 |
+| Salle In situ | Salle **sombre** (murs anthracite, la lumière baisse en entrant) ; photos in situ et presse présentées en **caissons lumineux** (sans cadre ni passe-partout), chacune éclairée par **le même spot au plafond** que l’œuvre du fond. Dans cette salle la barre du haut passe en texte clair | 2026-12-02 |
 | Œuvre du fond | La photo « Accueil » (Esclaves du sexe) est accrochée en grand et éclairée au fond ; le brouillard est allongé pour qu’on la voie dès l’entrée ; un **spot au plafond** avec son faisceau l’éclaire | 2026-12-02 |
 | Barre de gauche (ordinateur) | Reste **blanche** au-dessus de l’expo 3D (cartel fixe, menu lisible) | 2026-12-02 |
 | Photos 3D | Versions allégées (`/_next/image`, 1080 px ordinateur, 640 px téléphone), chacune apparaît dès qu’elle arrive | 2026-12-02 |
@@ -86,7 +87,7 @@ Dernière mise à jour : 2026-12-02
 3. Fiche œuvre « Découvrir » : `/oeuvres/[slug]`, plusieurs photos, dimensions, description FR / EN — fait  
 4. Réordonner les œuvres par glisser-déposer (+ flèches) dans `/atelier/oeuvres` — fait  
 5. Accueil en salle d’exposition 3D — fait  
-6. Page « Découvrir » dans le même style immersif — à faire (exemple d’abord)  
+6. Page « Découvrir » dans le même style immersif — fait  
 7. Tester l’expo 3D sur de vrais téléphones (dont un peu puissant) après mise en ligne  
 
 ## 7. Contacts officiels (valeurs initiales, éditables dans l’atelier)

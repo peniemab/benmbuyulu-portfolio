@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArtworkDetail } from "@/components/ArtworkDetail";
+import { ArtworkRoom } from "@/components/expo/ArtworkRoom";
 import { Footer } from "@/components/Footer";
 import { SiteChrome } from "@/components/SiteChrome";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -66,10 +66,12 @@ export default async function ArtworkPage(props: PageProps<"/oeuvres/[slug]">) {
       />
       <div className="md:ml-[25%] pt-[57px] md:pt-0">
         <main className="flex-grow bg-surface">
-          <ArtworkDetail
+          <ArtworkRoom
+            basePath="/oeuvres"
             labels={dict.artwork}
             galleryLabels={dict.gallery}
             artwork={{
+              id: artwork.id,
               title: pickLocalized(artwork.title, artwork.titleEn, locale),
               year: artwork.year,
               category: artwork.category,

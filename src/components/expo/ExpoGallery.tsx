@@ -2,12 +2,15 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   buildRoutes,
   layoutExpo,
   visitFractionFor,
+  visitFractionForPiece,
   type ExpoPiece,
+  type PlacedPiece,
   type ExpoRoomInfo,
 } from "@/components/expo/layout";
 
@@ -42,9 +45,15 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
 
-  const [scrollLength, setScrollLength] = useState(6000);
+  // 0 until the section is measured.
+  const [scrollLength, setScrollLength] = useState(0);
+  const landed = useRef(false);
   const route = useRef<"visit" | "back">("visit");
   const veilRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  // Work being opened: the camera steps up to it, then its page opens.
+  const leaving = useRef(-1);
+  const [opening, setOpening] = useState(false);
 
   const layout = useMemo(() => layoutExpo(pieces), [pieces]);
   const routes = useMemo(() => buildRoutes(layout.placed, layout.endZ, layout.doorways), [layout]);
@@ -101,7 +110,35 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
     };
   }, [routes]);
 
+  // Coming back from a work page (/#expo-<id>): once the anchors are in place,
+  // go and stand in front of that work.
+  useEffect(() => {
+    if (landed.current || scrollLength === 0) return;
+    landed.current = true;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (target && sectionRef.current?.contains(target)) target.scrollIntoView({ behavior: "instant" });
+  }, [scrollLength]);
+
+  const openPiece = (piece: PlacedPiece) => {
+    if (!piece.href || leaving.current >= 0) return;
+    if (piece.external) {
+      window.open(piece.href, "_blank", "noopener,noreferrer");
+      return;
+    }
+    const href = piece.href;
+    leaving.current = layout.placed.findIndex((item) => item.id === piece.id);
+    setOpening(true);
+    window.setTimeout(() => router.push(href), 750);
+  };
+
   const current = focus >= 0 ? layout.placed[focus] : null;
+  const currentHref = current && !current.external ? current.href : undefined;
+
+  // Load the page of the work in front of the visitor ahead of time, so it opens at once.
+  useEffect(() => {
+    if (currentHref) router.prefetch(currentHref);
+  }, [currentHref, router]);
   const roomIndex = current?.room ?? null;
   const room = roomIndex !== null ? rooms[roomIndex] : null;
   const doorRoom = door >= 0 ? rooms[door] : null;
@@ -121,6 +158,17 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
         ) : null,
       )}
 
+      {/* One anchor per work, used by "Back to the exhibition" on a work page. */}
+      {layout.placed.map((piece, i) => (
+        <span
+          key={piece.id}
+          id={`expo-${piece.id}`}
+          className="absolute left-0 h-px w-px"
+          style={{ top: visitFractionForPiece(i, routes.visit) * scrollLength }}
+          aria-hidden
+        />
+      ))}
+
       <div
         ref={frameRef}
         className="sticky top-0 h-[100svh] overflow-hidden bg-[#efeae2]"
@@ -138,6 +186,8 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
               endSrc={endSrc}
               progress={progress}
               onFocusChange={setFocus}
+              onOpen={openPiece}
+              leaving={leaving}
               onDoorChange={setDoor}
               onDarkChange={(dark) => {
                 // Lets the top bar switch to light text in the dark room.
@@ -204,7 +254,15 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
                     {current.linkLabel}
                   </a>
                 ) : (
-                  <Link href={current.href} className="mt-2 inline-block border-b border-primary pb-0.5 font-label-caps text-label-caps text-primary">
+                  <Link
+                    href={current.href}
+                    onClick={(event) => {
+                      // Plain click: walk up to the work first (new-tab clicks keep working).
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                      event.preventDefault();
+                      openPiece(current);
+                    }}
+                    className="mt-2 inline-block border-b border-primary pb-0.5 font-label-caps text-label-caps text-primary">
                     {current.linkLabel}
                   </Link>
                 )
@@ -248,6 +306,14 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
 
         {/* Fades the room into the biography page at the end of the visit. */}
         <div ref={veilRef} className="pointer-events-none absolute inset-0 bg-surface opacity-0" aria-hidden />
+
+        {/* Fades to the wall colour of the work page while stepping up to a work. */}
+        <div
+          className={`pointer-events-none absolute inset-0 bg-[#efeae2] transition-opacity delay-200 duration-500 ${
+            opening ? "opacity-100" : "opacity-0"
+          }`}
+          aria-hidden
+        />
 
         {/* Veil until the 3D room is ready (photos then appear one by one). */}
         <div

@@ -50,13 +50,14 @@ export const en: Dictionary = {
     discover: "Discover",
   },
   artwork: {
-    back: "Back to works",
     dimensions: "Dimensions",
     year: "Year",
     medium: "Medium",
-    previous: "Previous photo",
-    next: "Next photo",
-    showPhoto: "Show photo",
+    backToExpo: "Back to the exhibition",
+    previousWork: "Previous work",
+    nextWork: "Next work",
+    about: "About the work",
+    view: "View",
   },
   hero: {
     imageAlt: "Esclaves du sexe : Ben Mbuyulu, painting, Mystery of the Veil",

@@ -48,13 +48,14 @@ export const fr = {
     discover: "Découvrir",
   },
   artwork: {
-    back: "Retour aux œuvres",
     dimensions: "Dimensions",
     year: "Année",
     medium: "Technique",
-    previous: "Photo précédente",
-    next: "Photo suivante",
-    showPhoto: "Voir la photo",
+    backToExpo: "Retour à l’exposition",
+    previousWork: "Œuvre précédente",
+    nextWork: "Œuvre suivante",
+    about: "À propos de l’œuvre",
+    view: "Vue",
   },
   hero: {
     imageAlt: "Esclaves du sexe : Ben Mbuyulu, peinture, Mystère du voile",

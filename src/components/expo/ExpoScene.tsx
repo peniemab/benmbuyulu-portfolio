@@ -3,7 +3,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { MeshReflectorMaterial, useTexture } from "@react-three/drei";
 import { easing } from "maath";
-import { useRouter } from "next/navigation";
 import { Suspense, useMemo, useRef, type MutableRefObject } from "react";
 import * as THREE from "three";
 import {
@@ -36,6 +35,10 @@ type SceneProps = {
   onDoorChange: (room: number) => void;
   /** True while the visitor is inside a dimmed room. */
   onDarkChange: (dark: boolean) => void;
+  /** A work was clicked. */
+  onOpen: (piece: PlacedPiece) => void;
+  /** Index of the work the visitor is stepping into before its page opens (-1 when none). */
+  leaving: MutableRefObject<number>;
   onReady: () => void;
   active: boolean;
   mobile: boolean;
@@ -47,7 +50,8 @@ const DARK_WALL = "#2a2724";
 const DARK_FOG = new THREE.Color("#16130f");
 const LIGHT_FOG = new THREE.Color("#efeae2");
 
-const isDark = (rooms: ExpoRoomInfo[], room: number) => rooms[room]?.theme === "dark";
+const isDark = (rooms: ExpoRoomInfo[], room: number) =>
+  rooms[room]?.theme === "dark";
 
 /** Room number and name painted on the lintel above a doorway. */
 function useSignTexture(number: string, label: string) {
@@ -114,7 +118,10 @@ function prepare(texture: THREE.Texture | THREE.Texture[]) {
 /** Empty frame shown while the photo is on its way. */
 function ArtworkPlaceholder({ piece }: { piece: PlacedPiece }) {
   return (
-    <group position={[piece.x, ART_Y, piece.z]} rotation={[0, piece.side === -1 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+    <group
+      position={[piece.x, ART_Y, piece.z]}
+      rotation={[0, piece.side === -1 ? Math.PI / 2 : -Math.PI / 2, 0]}
+    >
       <mesh position={[0, 0, 0.02]}>
         <boxGeometry args={[1.5, 1.85, 0.05]} />
         <meshStandardMaterial color="#e4ddd2" />
@@ -123,15 +130,55 @@ function ArtworkPlaceholder({ piece }: { piece: PlacedPiece }) {
   );
 }
 
+/**
+ * Ceiling spot with its soft beam, aimed at a work hung on the wall.
+ * Local frame: origin at the foot of the wall, +z out into the room.
+ */
+function CeilingSpot() {
+  return (
+    <>
+      <group position={[0, ROOM_HEIGHT - 0.12, 1.4]} rotation={[-0.62, 0, 0]}>
+        <mesh>
+          <cylinderGeometry args={[0.13, 0.16, 0.32, 24]} />
+          <meshStandardMaterial color="#1d1a17" roughness={0.5} />
+        </mesh>
+        <mesh position={[0, -0.165, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.12, 24]} />
+          <meshBasicMaterial
+            color="#fff4dc"
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
+      <mesh position={[0, 3.3, 0.72]} rotation={[0.62, 0, 0]}>
+        <coneGeometry args={[1.7, 2.5, 40, 1, true]} />
+        <meshBasicMaterial
+          color={WARM}
+          transparent
+          opacity={0.07}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+    </>
+  );
+}
+
 function Artwork({
   piece,
   url,
   glow,
+  spot,
   onOpen,
 }: {
   piece: PlacedPiece;
   url: string;
   glow: THREE.Texture;
+  /** Lit by its own ceiling spot (dimmed rooms), like the work at the far end. */
+  spot: boolean;
   onOpen: (piece: PlacedPiece) => void;
 }) {
   const texture = useTexture(url, prepare) as THREE.Texture;
@@ -152,11 +199,24 @@ function Artwork({
   });
 
   return (
-    <group position={[piece.x, ART_Y, piece.z]} rotation={[0, piece.side === -1 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+    <group
+      position={[piece.x, ART_Y, piece.z]}
+      rotation={[0, piece.side === -1 ? Math.PI / 2 : -Math.PI / 2, 0]}
+    >
       <mesh position={[0, 0.55, -0.005]}>
         <planeGeometry args={[width * 2.6, height * 2.2]} />
-        <meshBasicMaterial map={glow} transparent depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial
+          map={glow}
+          transparent
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
+      {spot ? (
+        <group position={[0, -ART_Y, 0]}>
+          <CeilingSpot />
+        </group>
+      ) : null}
       <group
         ref={group}
         onClick={(event) => {
@@ -181,11 +241,22 @@ function Artwork({
             </mesh>
             <mesh position={[0, 0, 0.001]}>
               <planeGeometry args={[width + 0.6, height + 0.6]} />
-              <meshBasicMaterial map={glow} transparent depthWrite={false} toneMapped={false} />
+              <meshBasicMaterial
+                map={glow}
+                transparent
+                depthWrite={false}
+                toneMapped={false}
+              />
             </mesh>
             <mesh position={[0, 0, 0.112]}>
               <planeGeometry args={[width, height]} />
-              <meshBasicMaterial ref={fade} map={texture} toneMapped={false} transparent opacity={0} />
+              <meshBasicMaterial
+                ref={fade}
+                map={texture}
+                toneMapped={false}
+                transparent
+                opacity={0}
+              />
             </mesh>
           </>
         ) : (
@@ -201,7 +272,13 @@ function Artwork({
             </mesh>
             <mesh position={[0, 0, 0.05]}>
               <planeGeometry args={[width, height]} />
-              <meshBasicMaterial ref={fade} map={texture} toneMapped={false} transparent opacity={0} />
+              <meshBasicMaterial
+                ref={fade}
+                map={texture}
+                toneMapped={false}
+                transparent
+                opacity={0}
+              />
             </mesh>
           </>
         )}
@@ -320,11 +397,20 @@ function Room({
             </mesh>
             {[-1, 1].map((side) => (
               <group key={side}>
-                <mesh position={[side * half, ROOM_HEIGHT / 2, z]} rotation={[0, -side * (Math.PI / 2), 0]}>
+                <mesh
+                  position={[side * half, ROOM_HEIGHT / 2, z]}
+                  rotation={[0, -side * (Math.PI / 2), 0]}
+                >
                   <planeGeometry args={[roomLength, ROOM_HEIGHT]} />
-                  <meshStandardMaterial color={dark ? DARK_WALL : WALL} roughness={0.95} />
+                  <meshStandardMaterial
+                    color={dark ? DARK_WALL : WALL}
+                    roughness={0.95}
+                  />
                 </mesh>
-                <mesh position={[side * (half - 0.01), 0.06, z]} rotation={[0, -side * (Math.PI / 2), 0]}>
+                <mesh
+                  position={[side * (half - 0.01), 0.06, z]}
+                  rotation={[0, -side * (Math.PI / 2), 0]}
+                >
                   <planeGeometry args={[roomLength, 0.12]} />
                   <meshStandardMaterial color={dark ? "#0f0d0b" : "#3a332c"} />
                 </mesh>
@@ -334,7 +420,11 @@ function Room({
         );
       })}
       {lights.map((z) => (
-        <mesh key={z} position={[0, ROOM_HEIGHT - 0.01, z]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh
+          key={z}
+          position={[0, ROOM_HEIGHT - 0.01, z]}
+          rotation={[Math.PI / 2, 0, 0]}
+        >
           <planeGeometry args={[ROOM_WIDTH * 0.7, 0.12]} />
           <meshBasicMaterial color={WARM} toneMapped={false} />
         </mesh>
@@ -346,14 +436,26 @@ function Room({
         <meshStandardMaterial color={WALL} />
       </mesh>
       {doorways.map((door) => (
-        <Doorway key={door.z} door={door} info={rooms[door.room]} darkBehind={isDark(rooms, door.room)} />
+        <Doorway
+          key={door.z}
+          door={door}
+          info={rooms[door.room]}
+          darkBehind={isDark(rooms, door.room)}
+        />
       ))}
       <hemisphereLight args={["#fff8ee", "#bfae96", 1.5]} />
       <ambientLight intensity={0.35} />
       {lights
         .filter((_, i) => i % 3 === 0)
         .map((z) => (
-          <pointLight key={z} position={[0, ROOM_HEIGHT - 0.4, z]} intensity={6} distance={11} decay={1.4} color={WARM} />
+          <pointLight
+            key={z}
+            position={[0, ROOM_HEIGHT - 0.4, z]}
+            intensity={6}
+            distance={11}
+            decay={1.4}
+            color={WARM}
+          />
         ))}
     </group>
   );
@@ -367,7 +469,12 @@ function EndArt({ url, glow }: { url: string; glow: THREE.Texture }) {
     <group position={[0, 2, 0.03]}>
       <mesh position={[0, 0.4, -0.01]}>
         <planeGeometry args={[width * 2.2, height * 1.9]} />
-        <meshBasicMaterial map={glow} transparent depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial
+          map={glow}
+          transparent
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
       <mesh>
         <boxGeometry args={[width + 0.24, height + 0.24, 0.06]} />
@@ -385,38 +492,31 @@ function EndArt({ url, glow }: { url: string; glow: THREE.Texture }) {
   );
 }
 
-function EndWall({ z, url, dark, glow }: { z: number; url?: string; dark: boolean; glow: THREE.Texture }) {
+function EndWall({
+  z,
+  url,
+  dark,
+  glow,
+}: {
+  z: number;
+  url?: string;
+  dark: boolean;
+  glow: THREE.Texture;
+}) {
   return (
     <group position={[0, 0, z]}>
       <mesh position={[0, ROOM_HEIGHT / 2, 0]}>
         <planeGeometry args={[ROOM_WIDTH, ROOM_HEIGHT]} />
         <meshStandardMaterial color={dark ? DARK_WALL : WALL} />
       </mesh>
-      {/* Ceiling spot aimed at the flagship work, visible from the entrance. */}
-      <group position={[0, ROOM_HEIGHT - 0.12, 1.4]} rotation={[-0.62, 0, 0]}>
-        <mesh>
-          <cylinderGeometry args={[0.13, 0.16, 0.32, 24]} />
-          <meshStandardMaterial color="#1d1a17" roughness={0.5} />
-        </mesh>
-        <mesh position={[0, -0.165, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.12, 24]} />
-          <meshBasicMaterial color="#fff4dc" toneMapped={false} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
-      {/* Soft beam of light from the spot down to the work. */}
-      <mesh position={[0, 3.3, 0.72]} rotation={[0.62, 0, 0]}>
-        <coneGeometry args={[1.7, 2.5, 40, 1, true]} />
-        <meshBasicMaterial
-          color={WARM}
-          transparent
-          opacity={0.07}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-          side={THREE.DoubleSide}
-          toneMapped={false}
-        />
-      </mesh>
-      <pointLight position={[0, 3.6, 1.2]} intensity={5} distance={5} decay={1.4} color={WARM} />
+      <CeilingSpot />
+      <pointLight
+        position={[0, 3.6, 1.2]}
+        intensity={5}
+        distance={5}
+        decay={1.4}
+        color={WARM}
+      />
       {url ? (
         <Suspense fallback={null}>
           <EndArt url={url} glow={glow} />
@@ -430,7 +530,12 @@ type Pose = { pos: THREE.Vector3; yaw: number; pitch: number };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-function bezier(a: THREE.Vector3, m: THREE.Vector3, b: THREE.Vector3, t: number) {
+function bezier(
+  a: THREE.Vector3,
+  m: THREE.Vector3,
+  b: THREE.Vector3,
+  t: number,
+) {
   const u = 1 - t;
   return new THREE.Vector3()
     .addScaledVector(a, u * u)
@@ -460,9 +565,21 @@ function Walker({
   bounds,
   rooms,
   mobile,
+  leaving,
 }: Pick<
   SceneProps,
-  "placed" | "endZ" | "routes" | "route" | "progress" | "onFocusChange" | "onDoorChange" | "onDarkChange" | "bounds" | "rooms" | "mobile"
+  | "placed"
+  | "endZ"
+  | "routes"
+  | "route"
+  | "progress"
+  | "onFocusChange"
+  | "onDoorChange"
+  | "onDarkChange"
+  | "bounds"
+  | "rooms"
+  | "mobile"
+  | "leaving"
 >) {
   const { camera, size, scene } = useThree();
   const yaw = useRef(0);
@@ -488,25 +605,41 @@ function Walker({
   /** Pose at a stop; `t` (0 to 1) is how far into the stop the visitor is. */
   const poseFor = (stop: Stop, facing: -1 | 1, t: number): Pose => {
     if (stop.kind === "entrance") {
-      return { pos: new THREE.Vector3(0, EYE, 3 - 0.8 * t), yaw: facing === -1 ? 0 : Math.PI, pitch: 0 };
+      return {
+        pos: new THREE.Vector3(0, EYE, 3 - 0.8 * t),
+        yaw: facing === -1 ? 0 : Math.PI,
+        pitch: 0,
+      };
     }
     if (stop.kind === "door") {
       // In front of the doorway, reading the room name on the lintel.
-      return { pos: new THREE.Vector3(0, EYE, stop.z + 4.2 - 0.8 * t), yaw: facing === -1 ? 0 : Math.PI, pitch: 0.12 };
+      return {
+        pos: new THREE.Vector3(0, EYE, stop.z + 4.2 - 0.8 * t),
+        yaw: facing === -1 ? 0 : Math.PI,
+        pitch: 0.12,
+      };
     }
     if (stop.kind === "end") {
       // Walking up to the far wall, the way into the biography.
-      return { pos: new THREE.Vector3(0, EYE, endZ + 5 - 2.6 * t), yaw: 0, pitch: 0.04 };
+      return {
+        pos: new THREE.Vector3(0, EYE, endZ + 5 - 2.6 * t),
+        yaw: 0,
+        pitch: 0.04,
+      };
     }
     const piece = placed[stop.index];
     const [w, h] = artSizes.get(piece.id) ?? [1.4, 1.75];
-    const vertical = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov) / 2);
+    const vertical = Math.tan(
+      THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov) / 2,
+    );
     const horizontal = vertical * (size.width / size.height);
     // Screen area the work must fit in. On phones: between the top bar and the
     // wall label at the bottom. On computers: left of the label.
     const top = mobile ? 72 : 0;
     const bottom = mobile ? 210 : 0;
-    const heightShare = mobile ? (size.height - top - bottom) / size.height : 0.74;
+    const heightShare = mobile
+      ? (size.height - top - bottom) / size.height
+      : 0.74;
     const widthShare = mobile ? 0.88 : 0.6;
     const fit = Math.max(
       (h + 0.2) / (2 * vertical * heightShare),
@@ -514,11 +647,19 @@ function Walker({
     );
     // Steps a little closer during the stop (never closer than the fit), so
     // scrolling always moves something.
-    const distance = THREE.MathUtils.clamp(fit * (1.12 - 0.12 * t), 1, ROOM_WIDTH - 0.8);
+    const distance = THREE.MathUtils.clamp(
+      fit * (1.12 - 0.12 * t),
+      1,
+      ROOM_WIDTH - 0.8,
+    );
     // Aim so the work sits in the middle of that area.
     const centreDown = (top - bottom) / 2 / (size.height / 2);
     const shift = mobile ? 0 : piece.side * distance * horizontal * 0.32;
-    const pos = new THREE.Vector3(piece.x - piece.side * distance, ART_Y, piece.z + shift);
+    const pos = new THREE.Vector3(
+      piece.x - piece.side * distance,
+      ART_Y,
+      piece.z + shift,
+    );
     return {
       pos,
       yaw: piece.side === -1 ? Math.PI / 2 : -Math.PI / 2,
@@ -529,7 +670,9 @@ function Walker({
   useFrame((_, delta) => {
     const active = route.current === "back" ? routes.back : routes.visit;
     const at = THREE.MathUtils.clamp(progress.current, 0, 1) * active.total;
-    const segment = active.segments.find((item) => at < item.to) ?? active.segments[active.segments.length - 1];
+    const segment =
+      active.segments.find((item) => at < item.to) ??
+      active.segments[active.segments.length - 1];
     const pieceAt = (i: number) => {
       const stop = active.stops[i];
       return stop.kind === "piece" ? stop.index : -1;
@@ -551,10 +694,16 @@ function Walker({
       const a = poseFor(stopA, active.facing, 1);
       const b = poseFor(stopB, active.facing, 0);
       const sameWall =
-        stopA.kind === "piece" && stopB.kind === "piece" && placed[stopA.index].side === placed[stopB.index].side;
+        stopA.kind === "piece" &&
+        stopB.kind === "piece" &&
+        placed[stopA.index].side === placed[stopB.index].side;
       if (sameWall) {
         // Next work on the same wall: slide along it.
-        target = { pos: a.pos.clone().lerp(b.pos, t), yaw: a.yaw, pitch: THREE.MathUtils.lerp(a.pitch, b.pitch, t) };
+        target = {
+          pos: a.pos.clone().lerp(b.pos, t),
+          yaw: a.yaw,
+          pitch: THREE.MathUtils.lerp(a.pitch, b.pitch, t),
+        };
       } else {
         // Walk through the middle of the room, looking where we go.
         const midPos = new THREE.Vector3(0, EYE, (a.pos.z + b.pos.z) / 2);
@@ -571,14 +720,32 @@ function Walker({
           const u = 1 - t;
           yawNow = u * u * from + 2 * u * t * walking + t * t * to;
         }
-        target = { pos, yaw: yawNow, pitch: THREE.MathUtils.lerp(a.pitch, b.pitch, t) };
+        target = {
+          pos,
+          yaw: yawNow,
+          pitch: THREE.MathUtils.lerp(a.pitch, b.pitch, t),
+        };
       }
       const nearStop = t < 0.25 ? segment.a : t > 0.75 ? segment.b : -1;
       focus = nearStop >= 0 ? pieceAt(nearStop) : -1;
     }
 
+    // Opening a work: step right up to it while the page fades.
+    if (leaving.current >= 0) {
+      const piece = placed[leaving.current];
+      const close = poseFor({ kind: "piece", index: leaving.current }, active.facing, 1);
+      close.pos.lerp(new THREE.Vector3(piece.x, ART_Y, piece.z), 0.55);
+      target = close;
+      focus = leaving.current;
+    }
+
     easing.damp3(camera.position, target.pos, 0.25, delta);
-    yaw.current = THREE.MathUtils.damp(yaw.current, near(target.yaw, yaw.current), 5, delta);
+    yaw.current = THREE.MathUtils.damp(
+      yaw.current,
+      near(target.yaw, yaw.current),
+      5,
+      delta,
+    );
     pitch.current = THREE.MathUtils.damp(pitch.current, target.pitch, 5, delta);
     camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
 
@@ -605,14 +772,9 @@ function Walker({
 }
 
 function Exhibition(props: SceneProps) {
-  const router = useRouter();
   const glow = useGlowTexture();
   const width = props.mobile ? 640 : 1080;
-  const open = (piece: PlacedPiece) => {
-    if (!piece.href) return;
-    if (piece.external) window.open(piece.href, "_blank", "noopener,noreferrer");
-    else router.push(piece.href);
-  };
+  const open = props.onOpen;
 
   return (
     <>
@@ -624,14 +786,30 @@ function Exhibition(props: SceneProps) {
         mobile={props.mobile}
       />
       {props.placed.map((piece) => (
-        <Suspense key={piece.id} fallback={<ArtworkPlaceholder piece={piece} />}>
-          <Artwork piece={piece} url={textureUrl(piece.src, width)} glow={glow} onOpen={open} />
+        <Suspense
+          key={piece.id}
+          fallback={<ArtworkPlaceholder piece={piece} />}
+        >
+          <Artwork
+            piece={piece}
+            url={textureUrl(piece.src, width)}
+            glow={glow}
+            spot={isDark(props.rooms, piece.room)}
+            onOpen={open}
+          />
         </Suspense>
       ))}
       <EndWall
         z={props.endZ}
-        url={props.endSrc ? textureUrl(props.endSrc, props.mobile ? 828 : 1920) : undefined}
-        dark={isDark(props.rooms, props.bounds[props.bounds.length - 1]?.room ?? -1)}
+        url={
+          props.endSrc
+            ? textureUrl(props.endSrc, props.mobile ? 828 : 1920)
+            : undefined
+        }
+        dark={isDark(
+          props.rooms,
+          props.bounds[props.bounds.length - 1]?.room ?? -1,
+        )}
         glow={glow}
       />
       <Walker {...props} />
@@ -644,7 +822,12 @@ export default function ExpoScene(props: SceneProps) {
     <Canvas
       frameloop={props.active ? "always" : "never"}
       dpr={[1, props.mobile ? 1.5 : 1.75]}
-      camera={{ fov: props.mobile ? 72 : 58, near: 0.1, far: 80, position: [0, EYE, 3] }}
+      camera={{
+        fov: props.mobile ? 72 : 58,
+        near: 0.1,
+        far: 80,
+        position: [0, EYE, 3],
+      }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;

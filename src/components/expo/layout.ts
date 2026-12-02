@@ -185,12 +185,24 @@ export function buildRoutes(
   return { visit, back };
 }
 
+function holdFraction(stop: number, route: Route) {
+  const hold = route.segments.find((segment) => segment.kind === "hold" && segment.stop === stop);
+  return hold ? (hold.from + 0.05) / route.total : 0;
+}
+
 /** Scroll fraction (0 to 1) where the visit reaches a room: its door, or its first work. */
 export function visitFractionFor(room: number, firstPiece: number, route: Route) {
   let stop = route.stops.findIndex((item) => item.kind === "door" && item.room === room);
   if (stop < 0) stop = route.stops.findIndex((item) => item.kind === "piece" && item.index === firstPiece);
-  const hold = route.segments.find((segment) => segment.kind === "hold" && segment.stop === stop);
-  return hold ? (hold.from + 0.05) / route.total : 0;
+  return holdFraction(stop, route);
+}
+
+/** Scroll fraction where the visit stands in front of a given work. */
+export function visitFractionForPiece(index: number, route: Route) {
+  return holdFraction(
+    route.stops.findIndex((item) => item.kind === "piece" && item.index === index),
+    route,
+  );
 }
 
 /** Smaller, optimised copy of a photo for use as a texture. */
