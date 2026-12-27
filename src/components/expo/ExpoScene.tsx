@@ -665,7 +665,12 @@ function Walker({
     const heightShare = mobile
       ? (size.height - top - bottom) / size.height
       : 0.74;
-    const widthShare = mobile ? 0.88 : 0.6;
+    // Free width left of the wall label (its widest: 24rem + 2.5rem from the
+    // edge, plus a gap), so wide works are seen from further back.
+    const free = size.width - 448;
+    const widthShare = mobile
+      ? 0.88
+      : THREE.MathUtils.clamp((free - 32) / size.width, 0.4, 0.6);
     const fit = Math.max(
       (h + 0.2) / (2 * vertical * heightShare),
       (w + 0.2) / (2 * horizontal * widthShare),
@@ -679,7 +684,15 @@ function Walker({
     );
     // Aim so the work sits in the middle of that area.
     const centreDown = (top - bottom) / 2 / (size.height / 2);
-    const shift = mobile ? 0 : piece.side * distance * horizontal * 0.32;
+    // Off-centre to the left, further for wide works so they clear the label
+    // (screen units: -1 is the left edge, 1 the right edge).
+    const halfWidth = (w + 0.2) / 2 / (horizontal * distance);
+    const labelEdge = (2 * free) / size.width - 1;
+    const centre = Math.max(
+      Math.min(-0.32, labelEdge - halfWidth),
+      halfWidth - 0.96,
+    );
+    const shift = mobile ? 0 : -centre * piece.side * distance * horizontal;
     const pos = new THREE.Vector3(
       piece.x - piece.side * distance,
       ART_Y,
