@@ -133,6 +133,48 @@ function ArtworkPlaceholder({ piece }: { piece: PlacedPiece }) {
   );
 }
 
+/** Tilt and distance from the wall of a spot's beam. */
+const BEAM_TILT = 0.62;
+const BEAM_Z = 0.72;
+
+/**
+ * Light beam without visible edges: it fades towards its outline, towards the
+ * floor, and where it meets the wall.
+ */
+const beamShader = {
+  uniforms: { color: { value: new THREE.Color(WARM) }, strength: { value: 0.16 } },
+  vertexShader: /* glsl */ `
+    varying vec3 vNormalView;
+    varying vec3 vToEye;
+    varying float vDown;
+    varying float vFromWall;
+    void main() {
+      vec4 view = modelViewMatrix * vec4(position, 1.0);
+      vNormalView = normalMatrix * normal;
+      vToEye = -view.xyz;
+      vDown = 1.0 - uv.y;
+      vFromWall = ${BEAM_Z.toFixed(2)} + position.y * ${Math.sin(BEAM_TILT).toFixed(4)} + position.z * ${Math.cos(BEAM_TILT).toFixed(4)};
+      gl_Position = projectionMatrix * view;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 color;
+    uniform float strength;
+    varying vec3 vNormalView;
+    varying vec3 vToEye;
+    varying float vDown;
+    varying float vFromWall;
+    void main() {
+      float facing = abs(dot(normalize(vNormalView), normalize(vToEye)));
+      float alpha = strength * pow(facing, 2.5);
+      alpha *= pow(1.0 - vDown, 1.5);
+      alpha *= smoothstep(0.0, 0.8, vFromWall);
+      gl_FragColor = vec4(color, alpha);
+      #include <colorspace_fragment>
+    }
+  `,
+};
+
 /**
  * Ceiling spot with its soft beam, aimed at a work hung on the wall.
  * Local frame: origin at the foot of the wall, +z out into the room.
@@ -154,12 +196,11 @@ function CeilingSpot() {
           />
         </mesh>
       </group>
-      <mesh position={[0, 3.3, 0.72]} rotation={[0.62, 0, 0]}>
-        <coneGeometry args={[1.7, 2.5, 40, 1, true]} />
-        <meshBasicMaterial
-          color={WARM}
+      <mesh position={[0, 3.3, BEAM_Z]} rotation={[BEAM_TILT, 0, 0]}>
+        <coneGeometry args={[1.7, 2.5, 64, 12, true]} />
+        <shaderMaterial
+          args={[beamShader]}
           transparent
-          opacity={0.07}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
           side={THREE.DoubleSide}

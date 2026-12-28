@@ -228,8 +228,13 @@ export function ExpoGallery({ pieces, rooms, title, subtitle, hint, endLabel, lo
             room && stage === "walk" && !doorRoom ? "opacity-100" : "opacity-0"
           } ${current ? "max-md:opacity-0" : ""}`}
         >
-          <p className="font-label-caps text-label-caps text-on-surface-variant">{room?.number}</p>
-          <p className="font-headline-sm text-headline-sm text-primary">{room?.label}</p>
+          {/* Light text in the dimmed room, dark text elsewhere. */}
+          <p className={`font-label-caps text-label-caps ${room?.theme === "dark" ? "text-white/75" : "text-on-surface-variant"}`}>
+            {room?.number}
+          </p>
+          <p className={`font-headline-sm text-headline-sm ${room?.theme === "dark" ? "text-white" : "text-primary"}`}>
+            {room?.label}
+          </p>
         </div>
 
         {/* Wall label of the work in front of the visitor. */}
